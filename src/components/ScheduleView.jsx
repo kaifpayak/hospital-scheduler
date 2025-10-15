@@ -9,7 +9,7 @@ import { RoleToggle } from './RoleToggle';
 import { LoadingSpinner } from './LoadingSpinner';
 
 export const ScheduleView = () => {
-  const [selectedDoctorId, setSelectedDoctorId] = useState('1');
+  const [selectedDoctorId, setSelectedDoctorId] = useState('doc-1');
   const [viewMode, setViewMode] = useState('day');
   const [role, setRole] = useState('frontDesk');
   const [isLoading, setIsLoading] = useState(false);
@@ -22,7 +22,7 @@ export const ScheduleView = () => {
     nextWeek,
     previousWeek,
     setDate,
-  } = useDateNavigation(new Date('2025-10-14'));
+  } = useDateNavigation(new Date());
 
   const selectedDoctor = doctorService.getDoctorById(selectedDoctorId);
 

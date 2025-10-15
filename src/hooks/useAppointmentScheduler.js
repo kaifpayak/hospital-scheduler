@@ -9,29 +9,39 @@ export const useAppointmentScheduler = (doctorId, date, viewMode = 'day') => {
 
   useEffect(() => {
     setLoading(true);
-    async function fetchData() {
-      try {
-        let result;
-        if (viewMode === 'day') {
-          result = await appointmentService.getAppointmentsByDoctorAndDate(doctorId, date);
-        } else {
-          // For week view you may need to implement week API
-          result = await appointmentService.getAllAppointments();
-          // Filter result by doctor and week dates here if needed
-          result = result.filter(apt => apt.doctorId === doctorId);  
-        }
-        setAppointments(result);
-        setLoading(false);
-      } catch (err) {
-        setError(err.message);
-        setLoading(false);
+    setError(null);
+    
+    try {
+      let rawAppointments = [];
+      
+      if (viewMode === 'day') {
+        rawAppointments = appointmentService.getAppointmentsByDoctorAndDate(doctorId, date);
+      } else {
+        rawAppointments = appointmentService.getAppointmentsByDoctorAndWeek(doctorId, date);
       }
+      
+      // Add patient names to appointments
+      const appointmentsWithPatients = appointmentService.getAppointmentsWithPatients(rawAppointments);
+      
+      setAppointments(appointmentsWithPatients);
+    } catch (err) {
+      setError(err.message);
+      setAppointments([]);
+    } finally {
+      // Simulate loading delay for better UX
+      setTimeout(() => {
+        setLoading(false);
+      }, 200);
     }
-    fetchData();
   }, [doctorId, date, viewMode]);
 
-  const timeSlots = useMemo(() => TimeSlot.generateTimeSlots(8, 18, 30), []);
-  const getAppointmentColor = (type) => appointmentService.getAppointmentTypeColor(type);
+  const timeSlots = useMemo(() => {
+    return TimeSlot.generateTimeSlots(8, 18, 30);
+  }, []);
+
+  const getAppointmentColor = (type) => {
+    return appointmentService.getAppointmentTypeColor(type);
+  };
 
   return {
     appointments,

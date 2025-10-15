@@ -1,44 +1,46 @@
+import { 
+  MOCK_APPOINTMENTS, 
+  getAppointmentsByDoctor,
+  getAppointmentsByDoctorAndDate,
+  getAppointmentsByDoctorAndWeek,
+  getPatientById
+} from '../data/mockData';
+
 class AppointmentService {
-  constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  getAllAppointments() {
+    return MOCK_APPOINTMENTS;
   }
 
-  async getAllAppointments() {
-    try {
-      const response = await fetch(`${this.baseURL}/appointments`);
-      const result = await response.json();
-      return result.data;
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-      return [];
-    }
+  getAppointmentsByDoctorAndDate(doctorId, date) {
+    return getAppointmentsByDoctorAndDate(doctorId, date);
   }
 
-  async getAppointmentsByDoctorAndDate(doctorId, date) {
-    try {
-      const response = await fetch(`${this.baseURL}/appointments/doctor/${doctorId}/date/${date}`);
-      const result = await response.json();
-      return result.data;
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-      return [];
-    }
-  }
-
-  async getAppointmentsByDoctorAndWeek(doctorId, startDate) {
-    // Implement this as needed using your date logic or endpoints
-    // For now, fallback to getting all and filtering in frontend (see hooks)
-    return this.getAllAppointments();
+  getAppointmentsByDoctorAndWeek(doctorId, startDate) {
+    return getAppointmentsByDoctorAndWeek(doctorId, startDate);
   }
 
   getAppointmentTypeColor(type) {
     const colors = {
-      'Checkup': '#3b82f6',
-      'Consultation': '#10b981',
-      'Follow-up': '#f59e0b',
-      'Procedure': '#8b5cf6'
+      'checkup': '#3b82f6',
+      'consultation': '#10b981',
+      'follow-up': '#f59e0b',
+      'procedure': '#8b5cf6'
     };
-    return colors[type] || '#6b7280';
+    return colors[type.toLowerCase()] || '#6b7280';
+  }
+
+  // Get appointment with patient details
+  getAppointmentWithPatient(appointment) {
+    const patient = getPatientById(appointment.patientId);
+    return {
+      ...appointment,
+      patientName: patient ? patient.name : 'Unknown Patient'
+    };
+  }
+
+  // Get appointments with patient details
+  getAppointmentsWithPatients(appointments) {
+    return appointments.map(apt => this.getAppointmentWithPatient(apt));
   }
 }
 

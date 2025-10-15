@@ -1,28 +1,17 @@
+import { MOCK_DOCTORS, getDoctorById } from '../data/mockData';
+
 class DoctorService {
-  constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  getAllDoctors() {
+    return MOCK_DOCTORS;
   }
 
-  async getAllDoctors() {
-    try {
-      const response = await fetch(`${this.baseURL}/doctors`);
-      const result = await response.json();
-      return result.data;
-    } catch (error) {
-      console.error('Error fetching doctors:', error);
-      return [];
-    }
+  getDoctorById(doctorId) {
+    return getDoctorById(doctorId);
   }
 
-  async getDoctorById(doctorId) {
-    try {
-      const response = await fetch(`${this.baseURL}/doctors/${doctorId}`);
-      const result = await response.json();
-      return result.data;
-    } catch (error) {
-      console.error('Error fetching doctor:', error);
-      return null;
-    }
+  getDoctorWorkingHours(doctorId) {
+    const doctor = this.getDoctorById(doctorId);
+    return doctor ? doctor.workingHours : null;
   }
 }
 
